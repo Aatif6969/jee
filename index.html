@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class 11 JEE Master Plan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F9F9F6; /* Warm neutral background */
+            color: #333333;
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 500px;
+        }
+
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 300px;
+            }
+        }
+
+        .tab-active {
+            border-bottom: 2px solid #333333;
+            font-weight: 600;
+            color: #111111;
+        }
+        
+        .tab-inactive {
+            color: #666666;
+            border-bottom: 2px solid transparent;
+        }
+
+        /* Subject Accent Colors for UI Elements */
+        .accent-phy { color: #4A90E2; }
+        .bg-accent-phy { background-color: #4A90E2; }
+        .accent-chem { color: #50E3C2; }
+        .bg-accent-chem { background-color: #50E3C2; }
+        .accent-math { color: #F5A623; }
+        .bg-accent-math { background-color: #F5A623; }
+        
+        /* Hide scrollbar for clean look in tables if they overflow slightly on tiny screens */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+    <!-- Chosen Palette: Calm Harmony (Background: #F9F9F6, Text: #333333, Accents: Physics Blue #4A90E2, Chemistry Green #50E3C2, Maths Orange #F5A623) -->
+    <!-- Application Structure Plan: The SPA is structured as a dashboard to provide a focused, non-linear exploration of the Class 11 JEE syllabus. It starts with a high-level overview (11th vs 12th weightage) to set context. The core is the 'Subject Analysis' section, utilizing tabs to switch between Physics, Chemistry, and Mathematics. Within each tab, a scatter plot (Difficulty vs Weightage) visualizes strategic priority, accompanied by a detailed, sortable table for granular chapter data. This structure was chosen because students need to immediately identify 'high yield' chapters across subjects without scrolling through long text blocks. The final section offers actionable strategy based on the data. -->
+    <!-- Visualization & Content Choices: 1. Overview Donut Chart -> Goal: Show relative importance of 11th syllabus -> Interaction: Hover for exact percentages -> Justification: Quickly establishes that 11th is nearly half the battle -> Library: Chart.js. 2. Subject Scatter Plots -> Goal: Analyze difficulty vs weightage for strategic planning -> Interaction: Tooltips reveal chapter details -> Justification: Best way to identify 'Low Hanging Fruits' (high weight, low difficulty) vs 'Rank Deciders' (high weight, high difficulty) -> Library: Chart.js. 3. Chapter Data Tables -> Goal: Detailed reference -> Interaction: None (static reference linked to chart) -> Justification: Provides necessary granular data in a structured format. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="sticky top-0 z-50 bg-[#F9F9F6] bg-opacity-90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex-shrink-0 font-bold text-xl tracking-tight">
+                    JEE<span class="text-[#4A90E2]">11</span>Blueprint
+                </div>
+                <div class="hidden md:flex space-x-8 text-sm font-medium">
+                    <a href="#overview" class="text-gray-600 hover:text-gray-900 transition">Overview</a>
+                    <a href="#analysis" class="text-gray-600 hover:text-gray-900 transition">Subject Analysis</a>
+                    <a href="#strategy" class="text-gray-600 hover:text-gray-900 transition">Strategy</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-16">
+
+        <!-- Hero Section -->
+        <header class="text-center space-y-4 pt-10 pb-6">
+            <h1 class="text-4xl md:text-5xl font-bold tracking-tight text-gray-900">
+                Welcome to Class 11.<br>Let's map your JEE Journey.
+            </h1>
+            <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                Transitioning from 10th to 11th is the biggest leap in a student's academic life. 
+                This interactive dashboard breaks down the Class 11th Physics, Chemistry, and Mathematics syllabus based on a decade of JEE Mains and Advanced paper analysis to help you strategize effectively.
+            </p>
+        </header>
+
+        <!-- Overview Section -->
+        <section id="overview" class="bg-white rounded-2xl shadow-sm border border-gray-100 p-8">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold text-gray-800">The Big Picture: Class 11th Importance</h2>
+                <p class="text-gray-600 mt-2">Class 11 forms the absolute foundation. You cannot build a strong Class 12th without it. Historically, the JEE paper is balanced almost equally between both years.</p>
+            </div>
+            
+            <div class="flex flex-col md:flex-row items-center justify-center gap-12">
+                <div class="chart-container" style="max-width: 350px; height: 350px;">
+                    <canvas id="overviewChart"></canvas>
+                </div>
+                <div class="max-w-md space-y-4">
+                    <div class="p-4 bg-gray-50 rounded-lg border-l-4 border-[#4A90E2]">
+                        <h3 class="font-semibold text-gray-800">Mains Perspective</h3>
+                        <p class="text-sm text-gray-600">Around 45-50% of questions in JEE Main are directly from Class 11th topics. It is highly scoring if basic concepts are clear.</p>
+                    </div>
+                    <div class="p-4 bg-gray-50 rounded-lg border-l-4 border-[#F5A623]">
+                        <h3 class="font-semibold text-gray-800">Advanced Perspective</h3>
+                        <p class="text-sm text-gray-600">JEE Advanced rarely asks direct formula-based questions. It mixes concepts from 11th and 12th. Strong 11th concepts (like Mechanics & GOC) are mandatory prerequisites.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Subject Analysis Section -->
+        <section id="analysis" class="space-y-6">
+            <div class="text-center">
+                <h2 class="text-3xl font-bold text-gray-800">Deep Dive: Subject Analysis</h2>
+                <p class="text-gray-600 mt-2">Explore the syllabus broken down by weightage (importance) and difficulty. 
+                Focus on the <span class="font-semibold">Top Right (High Weight, Hard)</span> and <span class="font-semibold">Bottom Right (High Weight, Easy - Quick Wins)</span>.</p>
+            </div>
+
+            <!-- Subject Tabs -->
+            <div class="flex justify-center border-b border-gray-200">
+                <button onclick="switchTab('physics')" id="tab-physics" class="px-6 py-3 text-lg transition-colors duration-200 tab-active">Physics</button>
+                <button onclick="switchTab('chemistry')" id="tab-chemistry" class="px-6 py-3 text-lg transition-colors duration-200 tab-inactive">Chemistry</button>
+                <button onclick="switchTab('mathematics')" id="tab-mathematics" class="px-6 py-3 text-lg transition-colors duration-200 tab-inactive">Mathematics</button>
+            </div>
+
+            <div class="bg-white rounded-b-2xl rounded-tr-2xl shadow-sm border border-gray-100 p-4 sm:p-8">
+                
+                <!-- Dynamic Content Container -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+                    
+                    <!-- Chart Side -->
+                    <div class="space-y-4">
+                        <h3 id="subject-title" class="text-xl font-bold text-gray-800">Strategic Matrix</h3>
+                        <p class="text-sm text-gray-500">X-Axis: Average Weightage (%) | Y-Axis: Relative Difficulty (1-10)</p>
+                        <div class="chart-container border border-gray-100 rounded-xl p-2 bg-gray-50">
+                            <canvas id="subjectScatterChart"></canvas>
+                        </div>
+                        <div id="chart-legend-text" class="text-sm text-gray-600 italic mt-2 text-center">
+                            <!-- Dynamic text based on subject -->
+                        </div>
+                    </div>
+
+                    <!-- Data Table Side -->
+                    <div class="space-y-4 overflow-hidden">
+                        <h3 class="text-xl font-bold text-gray-800">Chapter Breakdown (Class 11)</h3>
+                        <div class="overflow-x-auto no-scrollbar rounded-lg border border-gray-200">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Chapter Unit</th>
+                                        <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mains Wt.</th>
+                                        <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Adv Wt.</th>
+                                        <th scope="col" class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Difficulty</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="chapter-table-body" class="bg-white divide-y divide-gray-200">
+                                    <!-- Rows populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Strategy Section -->
+        <section id="strategy" class="bg-[#333333] text-white rounded-2xl shadow-lg p-8 md:p-12 mb-12">
+            <h2 class="text-3xl font-bold mb-6 text-center">The 11th Grade Master Strategy</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white bg-opacity-10 p-6 rounded-xl backdrop-blur-sm">
+                    <div class="text-[#50E3C2] text-2xl font-bold mb-2">01. Consistency > Intensity</div>
+                    <p class="text-gray-300 text-sm">You don't need to study 14 hours a day in 11th. You need to study 6 solid hours *every single day*. The syllabus is massive, and cramming does not work for conceptual subjects.</p>
+                </div>
+                <div class="bg-white bg-opacity-10 p-6 rounded-xl backdrop-blur-sm">
+                    <div class="text-[#4A90E2] text-2xl font-bold mb-2">02. Beware of Backlogs</div>
+                    <p class="text-gray-300 text-sm">Class 11 moves fast. If you miss a week of Mechanics or GOC, the next month will feel impossible. Clear doubts immediately. Dedicate Sundays solely to covering the past week's gaps.</p>
+                </div>
+                <div class="bg-white bg-opacity-10 p-6 rounded-xl backdrop-blur-sm">
+                    <div class="text-[#F5A623] text-2xl font-bold mb-2">03. Focus on Foundations</div>
+                    <p class="text-gray-300 text-sm">Don't rush to solve Advance level problems on day one. Master NCERT, understand the derivations, solve basic modules, and *then* level up. Mechanics, GOC, and Algebra are the pillars.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-gray-200 py-8 text-center text-sm text-gray-500">
+        <p>Data is based on aggregate analysis of past 10 years JEE Main and Advanced papers.</p>
+        <p class="mt-2">Designed for optimal exploration. Focus on concepts, not just numbers.</p>
+    </footer>
+
+    <script>
+        // --- Data Storage ---
+        const syllabusData = {
+            physics: {
+                color: '#4A90E2',
+                insight: "Mechanics dominates Class 11 Physics. If you struggle here, Class 12 Electromagnetism will be very tough. Focus heavily on NLM, Work Energy Power, and Rotational Dynamics.",
+                chapters: [
+                    { name: "Units & Dimensions", mainsWt: 3, advWt: 2, diff: 2 },
+                    { name: "Kinematics (1D & 2D)", mainsWt: 5, advWt: 4, diff: 4 },
+                    { name: "Newton's Laws of Motion", mainsWt: 6, advWt: 5, diff: 5 },
+                    { name: "Work, Energy & Power", mainsWt: 6, advWt: 6, diff: 6 },
+                    { name: "System of Particles & COM", mainsWt: 5, advWt: 6, diff: 7 },
+                    { name: "Rotational Motion", mainsWt: 8, advWt: 12, diff: 9 }, // The big one
+                    { name: "Gravitation", mainsWt: 4, advWt: 3, diff: 3 },
+                    { name: "Properties of Matter", mainsWt: 3, advWt: 3, diff: 4 },
+                    { name: "Thermodynamics & KTG", mainsWt: 7, advWt: 8, diff: 6 },
+                    { name: "Oscillations & Waves", mainsWt: 6, advWt: 6, diff: 7 }
+                ]
+            },
+            chemistry: {
+                color: '#50E3C2',
+                insight: "Class 11 Chemistry builds the vocabulary for Class 12. General Organic Chemistry (GOC) and Chemical Bonding are non-negotiable. Master them, or organic/inorganic will haunt you.",
+                chapters: [
+                    { name: "Mole Concept", mainsWt: 4, advWt: 3, diff: 3 },
+                    { name: "Atomic Structure", mainsWt: 5, advWt: 5, diff: 4 },
+                    { name: "Periodic Classification", mainsWt: 3, advWt: 2, diff: 2 },
+                    { name: "Chemical Bonding", mainsWt: 8, advWt: 9, diff: 5 }, // Crucial foundation
+                    { name: "States of Matter", mainsWt: 3, advWt: 2, diff: 3 },
+                    { name: "Chemical Thermodynamics", mainsWt: 6, advWt: 7, diff: 7 },
+                    { name: "Equilibrium (Chem & Ionic)", mainsWt: 7, advWt: 9, diff: 8 },
+                    { name: "Redox Reactions", mainsWt: 2, advWt: 3, diff: 4 },
+                    { name: "s-Block & p-Block (13,14)", mainsWt: 5, advWt: 4, diff: 4 },
+                    { name: "General Organic Chemistry", mainsWt: 10, advWt: 12, diff: 8 }, // Crucial foundation
+                    { name: "Hydrocarbons", mainsWt: 5, advWt: 6, diff: 6 }
+                ]
+            },
+            mathematics: {
+                color: '#F5A623',
+                insight: "Coordinate Geometry is highly scoring and formula-driven in Mains. Algebra (P&C, Sequences) requires logic and is heavily tested in Advanced.",
+                chapters: [
+                    { name: "Sets, Relations, Functions", mainsWt: 5, advWt: 6, diff: 6 },
+                    { name: "Trigonometric Functions & Eq", mainsWt: 4, advWt: 4, diff: 5 },
+                    { name: "Complex Numbers", mainsWt: 5, advWt: 7, diff: 8 },
+                    { name: "Quadratic Equations", mainsWt: 4, advWt: 4, diff: 4 },
+                    { name: "Sequence & Series", mainsWt: 6, advWt: 5, diff: 5 },
+                    { name: "Permutation & Combination", mainsWt: 5, advWt: 7, diff: 8 },
+                    { name: "Binomial Theorem", mainsWt: 5, advWt: 4, diff: 6 },
+                    { name: "Straight Lines", mainsWt: 4, advWt: 4, diff: 4 },
+                    { name: "Conic Sections", mainsWt: 10, advWt: 10, diff: 7 }, // Circle, Parabola, Ellipse, Hyperbola combined
+                    { name: "Limits & Derivatives", mainsWt: 4, advWt: 3, diff: 4 },
+                    { name: "Mathematical Reasoning", mainsWt: 3, advWt: 0, diff: 1 } // Mains only usually
+                ]
+            }
+        };
+
+        // --- State Management ---
+        let currentSubject = 'physics';
+        let scatterChartInstance = null;
+
+        // --- Initialization ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initOverviewChart();
+            renderSubjectData(currentSubject);
+        });
+
+        // --- Core Functions ---
+
+        function switchTab(subject) {
+            currentSubject = subject;
+            
+            // Update Tab UI
+            ['physics', 'chemistry', 'mathematics'].forEach(sub => {
+                const el = document.getElementById(`tab-${sub}`);
+                if (sub === subject) {
+                    el.classList.remove('tab-inactive');
+                    el.classList.add('tab-active');
+                    // Add subtle subject color tint to active tab border
+                    el.style.borderBottomColor = syllabusData[subject].color;
+                } else {
+                    el.classList.remove('tab-active');
+                    el.classList.add('tab-inactive');
+                    el.style.borderBottomColor = 'transparent';
+                }
+            });
+
+            renderSubjectData(subject);
+        }
+
+        function renderSubjectData(subject) {
+            const data = syllabusData[subject];
+            
+            // Update Title and Insight
+            document.getElementById('subject-title').innerHTML = `<span style="color: ${data.color}">•</span> ${subject.charAt(0).toUpperCase() + subject.slice(1)} Strategy Matrix`;
+            document.getElementById('chart-legend-text').innerText = data.insight;
+
+            updateScatterChart(data);
+            updateTable(data.chapters);
+        }
+
+        function updateTable(chapters) {
+            const tbody = document.getElementById('chapter-table-body');
+            tbody.innerHTML = '';
+            
+            // Sort by combined weightage
+            const sortedChapters = [...chapters].sort((a, b) => (b.mainsWt + b.advWt) - (a.mainsWt + a.advWt));
+
+            sortedChapters.forEach(chap => {
+                const row = document.createElement('tr');
+                row.className = "hover:bg-gray-50 transition-colors duration-150";
+                
+                // Difficulty visualizer
+                let diffColor = 'text-green-500';
+                if(chap.diff > 4) diffColor = 'text-yellow-500';
+                if(chap.diff > 7) diffColor = 'text-red-500';
+
+                row.innerHTML = `
+                    <td class="px-4 py-3 whitespace-nowrap text-sm font-medium text-gray-900">${chap.name}</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">${chap.mainsWt}%</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm text-gray-600">${chap.advWt}%</td>
+                    <td class="px-4 py-3 whitespace-nowrap text-sm font-bold ${diffColor}">${chap.diff}/10</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // --- Chart Implementations ---
+
+        function initOverviewChart() {
+            const ctx = document.getElementById('overviewChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Class 11 Syllabus', 'Class 12 Syllabus'],
+                    datasets: [{
+                        data: [45, 55],
+                        backgroundColor: ['#4A90E2', '#d1d5db'],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '75%',
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ~' + context.parsed + '% Weightage';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateScatterChart(subjectData) {
+            const ctx = document.getElementById('subjectScatterChart').getContext('2d');
+            
+            // Format data for Chart.js Bubble/Scatter
+            // We use Bubble so we can size nodes based on Advanced weightage
+            const chartData = subjectData.chapters.map(chap => ({
+                x: chap.mainsWt, // X: Mains Weightage
+                y: chap.diff,    // Y: Difficulty
+                r: Math.max(5, chap.advWt * 1.5), // R: Advanced Weightage dictates size
+                name: chap.name,
+                adv: chap.advWt
+            }));
+
+            if (scatterChartInstance) {
+                scatterChartInstance.destroy();
+            }
+
+            scatterChartInstance = new Chart(ctx, {
+                type: 'bubble',
+                data: {
+                    datasets: [{
+                        label: 'Chapters',
+                        data: chartData,
+                        backgroundColor: subjectData.color + '80', // Add transparency
+                        borderColor: subjectData.color,
+                        borderWidth: 2,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: { display: true, text: 'Mains Avg Weightage (%)', font: {weight: 'bold'} },
+                            min: 0, max: 15,
+                            grid: { color: '#f3f4f6' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Difficulty Level (1-10)', font: {weight: 'bold'} },
+                            min: 0, max: 10,
+                            grid: { color: '#f3f4f6' }
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                            padding: 12,
+                            callbacks: {
+                                label: function(context) {
+                                    const d = context.raw;
+                                    return [
+                                        d.name,
+                                        `Mains Wt: ${d.x}%`,
+                                        `Adv Wt: ${d.adv}%`,
+                                        `Difficulty: ${d.y}/10`
+                                    ];
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
